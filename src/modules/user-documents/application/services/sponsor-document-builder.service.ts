@@ -31,14 +31,16 @@ export const UNITED_SPONSOR_CODE = 'UNITED';
 export const INTRAX_SPONSOR_CODE = 'INTRAX';
 export const CENET_SPONSOR_CODE = 'CENET';
 export const AAG_SPONSOR_CODE = 'AAG';
+export const INTEREXCHANGE_SPONSOR_CODE = 'INTEREXCHANGE';
 
-/** Los cinco sponsors que hoy tienen paquete en código. Ninguno más está soportado. */
+/** Los seis sponsors que hoy tienen paquete en código. Ninguno más está soportado. */
 export const SPONSOR_CODES_SOPORTADOS = [
   ASPIRE_SPONSOR_CODE,
   UNITED_SPONSOR_CODE,
   INTRAX_SPONSOR_CODE,
   CENET_SPONSOR_CODE,
   AAG_SPONSOR_CODE,
+  INTEREXCHANGE_SPONSOR_CODE,
 ] as const;
 
 export const ASPIRE_SIGLAS_ORDER = ['PASSPORT', 'JOASPIRE', 'ULETTER', 'TRANSLATION'] as const;
@@ -79,6 +81,13 @@ export const CENET_OUTPUTS: UnitedOutputSpec[] = [
   { filename: 'FEE', siglasList: ['CENETFEE'] },
   { filename: 'PHOTO', siglasList: ['PHOTO'], asImage: true },
   { filename: 'JO', siglasList: ['JOCENET'] },
+];
+
+export const INTEREXCHANGE_OUTPUTS: UnitedOutputSpec[] = [
+  { filename: 'PASSPORT', siglasList: ['PASSPORT'] },
+  { filename: 'ULETTER', siglasList: ['ULETTER'] },
+  { filename: 'TRANSLATION', siglasList: ['TRANSLATION'] },
+  { filename: 'INTERVIEW', siglasList: ['IEXENGLISH'] },
 ];
 
 /** Geometría del sello del TRANSLATION, tal como se estampa hoy. */
@@ -137,6 +146,10 @@ export class SponsorDocumentBuilder {
 
   async buildCenetOutputs(userId: string): Promise<NamedPdf[]> {
     return this.buildOutputsFor(userId, CENET_SPONSOR_CODE, CENET_OUTPUTS);
+  }
+
+  async buildInterexchangeOutputs(userId: string): Promise<NamedPdf[]> {
+    return this.buildOutputsFor(userId, INTEREXCHANGE_SPONSOR_CODE, INTEREXCHANGE_OUTPUTS);
   }
 
   /**

@@ -13,6 +13,7 @@ import {
   AAG_SPONSOR_CODE,
   ASPIRE_SPONSOR_CODE,
   CENET_SPONSOR_CODE,
+  INTEREXCHANGE_SPONSOR_CODE,
   FOLDER_NAME_SEPARATOR,
   INTRAX_SPONSOR_CODE,
   SPONSOR_CODES_SOPORTADOS,
@@ -343,7 +344,9 @@ async function construirLegacy(
           ? await builder.buildCenetOutputs(participant.id)
           : sponsorCode === AAG_SPONSOR_CODE
             ? await builder.buildAagOutputs(participant.id, vacationLetter)
-            : [];
+            : sponsorCode === INTEREXCHANGE_SPONSOR_CODE
+              ? await builder.buildInterexchangeOutputs(participant.id)
+              : [];
 
   const base = builder.buildBaseFilename(participant, FOLDER_NAME_SEPARATOR);
   return outputs.map(({ filename, buffer }) => ({ path: `${grupo}/${base}/${filename}`, buffer }));

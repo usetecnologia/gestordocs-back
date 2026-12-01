@@ -52,6 +52,9 @@ export const envSchema = z.object({
     .string()
     .default('false')
     .transform((value) => value.trim().toLowerCase() === 'true'),
+  // Autologin por email desde la intranet — ver AUTOLOGIN-INTRANET.md
+  INTRANET_VALIDATION_URL: z.string().url(),
+  INTRANET_VALIDATION_TOKEN: z.string().min(1),
 });
 
 export type Env = z.infer<typeof envSchema>;
