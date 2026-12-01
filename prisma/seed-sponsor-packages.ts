@@ -10,7 +10,7 @@ import {
 } from '../src/modules/user-documents/application/services/legacy-package-specs';
 
 /**
- * Siembra los cinco paquetes de descarga replicando EXACTAMENTE lo que hoy hacen las constantes de
+ * Siembra los seis paquetes de descarga replicando EXACTAMENTE lo que hoy hacen las constantes de
  * `SponsorDocumentBuilder`. La descripción vive en `legacy-package-specs.ts`; este script solo la
  * baja a filas, resolviendo siglas a `Documents.id` y subiendo el sello a S3.
  *
