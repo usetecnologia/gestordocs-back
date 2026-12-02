@@ -6,7 +6,7 @@ import {
 } from '@modules/sponsor-package/domain/sponsor-package.enums';
 
 /**
- * Los cinco paquetes de hoy, escritos en el vocabulario de la configuración.
+ * Los seis paquetes de hoy, escritos en el vocabulario de la configuración.
  *
  * Es el puente entre las constantes de `SponsorDocumentBuilder` y las tablas `sponsor_packages`:
  *
@@ -186,6 +186,20 @@ export const LEGACY_PACKAGE_SPECS: readonly LegacyPackageSpec[] = [
         archiveFilename: 'VacationLetter.pdf',
       },
     ],
+  },
+  {
+    sponsorCode: 'INTEREXCHANGE',
+    name: 'INTEREXCHANGE — estándar',
+    structure: PackageStructure.CARPETA_POR_PARTICIPANTE,
+    folderPathTemplate: '{PROGRAMA}/{PAIS}/{SPONSOR}',
+    itemNameTemplate: '{dni} - {apellidos}, {nombres}',
+    outputs: [
+      pdf('PASSPORT', ['PASSPORT']),
+      pdf('ULETTER', ['ULETTER']),
+      pdf('TRANSLATION', ['TRANSLATION']),
+      pdf('INTERVIEW', ['IEXENGLISH']),
+    ],
+    inputs: [],
   },
 ];
 

@@ -182,7 +182,9 @@ export class UserDocumentsController {
       'con PROOF, ULETTER, PBC, PASSPORT y JO), INTRAX (una subcarpeta {dni} - {apellidos, nombres} por ' +
       'participante con ULETTER, TRANSLATION, PASSPORT y PEF), CENET (una subcarpeta {dni} - {apellidos, nombres} ' +
       'por participante con ULETTER, PASSPORT, ENGLISH, FEE, JO y PHOTO — este último en su formato de imagen ' +
-      'original) y AAG (una subcarpeta {dni} - {apellidos, nombres} por participante con ULETTER y PASSPORT). ' +
+      'original), AAG (una subcarpeta {dni} - {apellidos, nombres} por participante con ULETTER y PASSPORT) e ' +
+      'INTEREXCHANGE (una subcarpeta {dni} - {apellidos, nombres} por participante con PASSPORT, ULETTER, ' +
+      'TRANSLATION e INTERVIEW). ' +
       'Un programa o país sin nombre cae en `SIN PROGRAMA` / `SIN PAIS`. El campo ' +
       '`vacationLetter` es un único PDF que se reutiliza para todos los participantes AAG del lote — si no se ' +
       'adjunta, esos DNIs se listan como omitidos. Solo se descarga el expediente del proceso ABIERTO: los ' +

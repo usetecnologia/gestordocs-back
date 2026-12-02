@@ -2,15 +2,16 @@ import 'dotenv/config';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { PrismaClient } from './generated/prisma/client';
 
-// Reconstruye por completo la tabla OptionProgram desde el catálogo de Workuse.
+// Completa la tabla OptionProgram desde el catálogo de Workuse, SIN borrar nada.
+// (Antes vaciaba la tabla y dejaba en NULL el User.optionProgramId de todos los participantes;
+//  ver migración 20260727155505_consolidate_option_programs. Ahora solo inserta lo que falta.)
 // - Los option programs se consolidan por la combinación (programId, shortDatabase).
 //   El catálogo externo trae una fila por (país, programa, shortDatabase); al colapsar los
 //   países queda una sola fila por (programa, shortDatabase) — ej. un único "CON" por programa.
 // - programId del catálogo es un ID EXTERNO: se resuelve contra la BD por idExterno.
 // - Los option programs cuyo programa no exista localmente se OMITEN (no se pueden crear sin su FK).
-// - Solo toca la tabla OptionProgram. NO borra usuarios, historiales ni ninguna otra tabla.
-//   (Al borrar OptionProgram, la FK User.optionProgramId queda en NULL por ON DELETE SET NULL:
-//    es una actualización de columna en User, no un borrado de filas.)
+// - Solo inserta en OptionProgram las combinaciones (programId, shortDatabase) que no existan.
+//   No borra ni modifica filas existentes, así que ningún User.optionProgramId cambia.
 
 const GENERICS_URL = 'https://secure.workuse.com/api/util/genericos.php';
 const APPLY = process.argv.includes('--apply');
@@ -74,15 +75,18 @@ async function main() {
   const rows = [...rowByKey.values()];
 
   // 4. Estado actual (solo informativo).
-  const currentCount = await prisma.optionProgram.count();
-  const usersLinked = await prisma.user.count({ where: { optionProgramId: { not: null } } });
+  const existing = await prisma.optionProgram.findMany({
+    select: { programId: true, shortDatabase: true },
+  });
+  const existingKeys = new Set(existing.map((e) => `${e.programId}::${e.shortDatabase}`));
+  const missing = rows.filter((r) => !existingKeys.has(`${r.programId}::${r.shortDatabase}`));
 
   console.log(`\nEstado actual en BD:`);
-  console.log(`  OptionProgram existentes (se ${APPLY ? 'BORRARÁN' : 'borrarían'}): ${currentCount}`);
-  console.log(`  Usuarios con optionProgramId (quedarán en NULL hasta su próximo login): ${usersLinked}`);
-  console.log(`\nReconstrucción consolidada:`);
+  console.log(`  OptionProgram existentes (se conservan): ${existing.length}`);
+  console.log(`\nCatálogo consolidado:`);
   console.log(`  Filas del catálogo procesadas: ${catalog.length}`);
-  console.log(`  A crear (consolidadas por programa + shortDatabase): ${rows.length}`);
+  console.log(`  Consolidadas por programa + shortDatabase: ${rows.length}`);
+  console.log(`  Faltantes en BD (se ${APPLY ? 'crearán' : 'crearían'}): ${missing.length}`);
   console.log(`  Omitidas (programa inexistente localmente): ${skipped.length}`);
   if (skipped.length) {
     for (const s of skipped) {
@@ -91,24 +95,18 @@ async function main() {
   }
 
   if (!APPLY) {
-    console.log('\nDry-run: no se borró ni creó nada. Corré de nuevo con --apply para ejecutar.');
+    console.log('\nDry-run: no se creó nada. Corré de nuevo con --apply para ejecutar.');
     return;
   }
 
-  // 5. Aplicar: borrar TODO OptionProgram y recrear consolidado, en una sola transacción.
-  //    createMany genera los UUID (@default(uuid)) y las fechas por defecto automáticamente.
-  const result = await prisma.$transaction(async (tx) => {
-    const deleted = await tx.optionProgram.deleteMany({});
-    const inserted = await tx.optionProgram.createMany({ data: rows });
-    return { deleted: deleted.count, inserted: inserted.count };
-  });
+  // 5. Aplicar: insertar solo las faltantes. skipDuplicates cubre carreras con autologin,
+  //    que también crea opciones bajo demanda contra el mismo índice único.
+  const inserted = await prisma.optionProgram.createMany({ data: missing, skipDuplicates: true });
 
   console.log(`\n✅ Listo.`);
-  console.log(`  Borrados: ${result.deleted}`);
-  console.log(`  Creados: ${result.inserted}`);
-  console.log(`  Omitidos: ${skipped.length}`);
-  console.log(`\nSolo se modificó la tabla OptionProgram (y la columna User.optionProgramId por ON DELETE SET NULL).`);
-  console.log(`Ningún usuario, historial u otra tabla fue eliminado.`);
+  console.log(`  Creados: ${inserted.count}`);
+  console.log(`  Omitidos (programa inexistente localmente): ${skipped.length}`);
+  console.log(`\nNo se borró ni modificó ninguna fila existente.`);
 }
 
 main()

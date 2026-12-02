@@ -11,6 +11,7 @@ import {
   AAG_SPONSOR_CODE,
   ASPIRE_SPONSOR_CODE,
   CENET_SPONSOR_CODE,
+  INTEREXCHANGE_SPONSOR_CODE,
   INTRAX_SPONSOR_CODE,
   SponsorDocumentBuilder,
   UNITED_SPONSOR_CODE,
@@ -46,7 +47,7 @@ function toFolderSegment(value: string | null, fallback: string): string {
 const NOT_FOUND_REASON = 'DNI no encontrado.';
 const NO_PROCESO_ABIERTO_REASON =
   'El participante no tiene un proceso en curso: solo se descargan los documentos del proceso activo.';
-const UNSUPPORTED_SPONSOR_REASON = `El participante no pertenece a un sponsor soportado (${ASPIRE_SPONSOR_CODE}, ${UNITED_SPONSOR_CODE}, ${INTRAX_SPONSOR_CODE}, ${CENET_SPONSOR_CODE} o ${AAG_SPONSOR_CODE}).`;
+const UNSUPPORTED_SPONSOR_REASON = `El participante no pertenece a un sponsor soportado (${ASPIRE_SPONSOR_CODE}, ${UNITED_SPONSOR_CODE}, ${INTRAX_SPONSOR_CODE}, ${CENET_SPONSOR_CODE}, ${AAG_SPONSOR_CODE} o ${INTEREXCHANGE_SPONSOR_CODE}).`;
 const AAG_MISSING_VACATION_LETTER_REASON =
   'El sponsor AAG requiere adjuntar el PDF de VacationLetter en la descarga masiva.';
 const PROCESSING_ERROR_REASON = 'Ocurrió un error al procesar los documentos del participante.';
@@ -300,6 +301,20 @@ export class BulkDownloadDocumentsBySponsorUseCase {
 
           const baseFilename = this.sponsorDocumentBuilder.buildBaseFilename(participant, ' - ');
           const destino = `${grupo}/${CENET_SPONSOR_CODE}/${baseFilename}`;
+          outputs.forEach(({ filename, buffer }) => zip.file(`${destino}/${filename}`, buffer));
+          hasAnyFile = true;
+          continue;
+        }
+
+        if (participant.sponsorCode === INTEREXCHANGE_SPONSOR_CODE) {
+          const outputs = await this.sponsorDocumentBuilder.buildInterexchangeOutputs(participant.id);
+          if (!outputs.length) {
+            skipped.push({ dni, fullName, reason: NO_DOCUMENTS_REASON });
+            continue;
+          }
+
+          const baseFilename = this.sponsorDocumentBuilder.buildBaseFilename(participant, ' - ');
+          const destino = `${grupo}/${INTEREXCHANGE_SPONSOR_CODE}/${baseFilename}`;
           outputs.forEach(({ filename, buffer }) => zip.file(`${destino}/${filename}`, buffer));
           hasAnyFile = true;
           continue;
