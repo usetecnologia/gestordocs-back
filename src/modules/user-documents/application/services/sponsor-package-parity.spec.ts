@@ -4,6 +4,7 @@ import {
   AAG_ULETTER_SIGLAS_ORDER,
   AAG_PASSPORT_SIGLAS_ORDER,
   CENET_OUTPUTS,
+  INTEREXCHANGE_OUTPUTS,
   INTRAX_OUTPUTS,
   SEAL_MARGIN_BOTTOM,
   SEAL_MARGIN_RIGHT,
@@ -55,7 +56,7 @@ import {
 
 const USER_ID = 'user-1';
 
-/** Todas las siglas que aparecen en los cinco paquetes, con un id de documento estable por sigla. */
+/** Todas las siglas que aparecen en los seis paquetes, con un id de documento estable por sigla. */
 const SIGLAS = [
   'PASSPORT',
   'JOASPIRE',
@@ -70,6 +71,7 @@ const SIGLAS = [
   'CENETFEE',
   'PHOTO',
   'JOCENET',
+  'IEXENGLISH',
 ] as const;
 
 const idBySiglas = new Map<string, string>(SIGLAS.map((s) => [s, `doc-${s}`]));
@@ -313,6 +315,7 @@ describe('LEGACY_PACKAGE_SPECS describe las constantes de SponsorDocumentBuilder
     ['UNITED', UNITED_OUTPUTS],
     ['INTRAX', INTRAX_OUTPUTS],
     ['CENET', CENET_OUTPUTS],
+    ['INTEREXCHANGE', INTEREXCHANGE_OUTPUTS],
   ])('%s: los archivos y sus siglas coinciden', (sponsorCode, constantes) => {
     const delSpec = specsComoConstantes(sponsorCode);
 
@@ -353,11 +356,12 @@ describe('LEGACY_PACKAGE_SPECS describe las constantes de SponsorDocumentBuilder
     expect(LEGACY_STAMP_GEOMETRY.marginYPt).toBe(SEAL_MARGIN_BOTTOM);
   });
 
-  it('cubre exactamente los cinco sponsors soportados', () => {
+  it('cubre exactamente los seis sponsors soportados', () => {
     expect([...specPorSponsor.keys()].sort()).toEqual([
       'AAG',
       'ASPIRE',
       'CENET',
+      'INTEREXCHANGE',
       'INTRAX',
       'UNITED',
     ]);
@@ -369,7 +373,7 @@ describe('LEGACY_PACKAGE_SPECS describe las constantes de SponsorDocumentBuilder
 // ---------------------------------------------------------------------------
 
 describe('paridad entre el camino histórico y el configurable', () => {
-  it.each(['UNITED', 'INTRAX', 'CENET'])(
+  it.each(['UNITED', 'INTRAX', 'CENET', 'INTEREXCHANGE'])(
     '%s: mismos archivos, mismas fuentes, mismo orden',
     async (sponsorCode) => {
       const repo = repoConTodo();
@@ -379,6 +383,7 @@ describe('paridad entre el camino histórico y el configurable', () => {
         UNITED: () => builder.buildUnitedOutputs(USER_ID),
         INTRAX: () => builder.buildIntraxOutputs(USER_ID),
         CENET: () => builder.buildCenetOutputs(USER_ID),
+        INTEREXCHANGE: () => builder.buildInterexchangeOutputs(USER_ID),
       }[sponsorCode]!;
 
       const legacy = (await metodo()).map((o) => decodePlan(o.filename, o.buffer));
