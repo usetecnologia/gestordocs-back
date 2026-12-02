@@ -88,4 +88,8 @@ export class AuthPrismaRepository implements IAuthRepository {
   findById(id: string): Promise<AuthCredentials | null> {
     return this.findUserWithPerson({ id });
   }
+
+  async updatePassword(id: string, passwordHash: string): Promise<void> {
+    await this.prisma.user.update({ where: { id }, data: { password: passwordHash } });
+  }
 }

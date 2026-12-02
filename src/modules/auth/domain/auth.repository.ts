@@ -5,6 +5,7 @@ export interface IAuthRepository {
   findAllByEmail(email: string): Promise<AuthCredentials[]>;
   findByUsername(username: string): Promise<AuthCredentials | null>;
   findById(id: string): Promise<AuthCredentials | null>;
+  updatePassword(id: string, passwordHash: string): Promise<void>;
 }
 
 export const AUTH_REPOSITORY = Symbol('AUTH_REPOSITORY');
