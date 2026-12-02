@@ -14,11 +14,17 @@ import { LoginUseCase } from '../../application/use-cases/login.use-case';
 import { RefreshTokenUseCase } from '../../application/use-cases/refresh-token.use-case';
 import { AutoLoginUseCase } from '../../application/use-cases/autologin.use-case';
 import { IntranetLoginUseCase } from '../../application/use-cases/intranet-login.use-case';
+import { RequestPasswordResetUseCase } from '../../application/use-cases/request-password-reset.use-case';
+import { ResetPasswordUseCase } from '../../application/use-cases/reset-password.use-case';
+import { RequestPasswordResetDto, ResetPasswordDto } from './dtos/password-reset.dto';
 import { LoginDto } from './dtos/login.dto';
 import { RefreshTokenDto } from './dtos/refresh-token.dto';
 import { AutoLoginDto } from './dtos/autologin.dto';
 import { IntranetLoginDto } from './dtos/intranet-login.dto';
 import { LoginResponseDto, TokensResponseDto } from './dtos/auth-response.dto';
+
+const RECOVERY_REQUESTED_MESSAGE =
+  'Si la cuenta existe y está habilitada, enviamos un enlace al correo registrado.';
 
 @ApiTags('auth')
 @Controller({ path: 'auth', version: '1' })
@@ -28,7 +34,36 @@ export class AuthController {
     private readonly refreshTokenUseCase: RefreshTokenUseCase,
     private readonly autoLoginUseCase: AutoLoginUseCase,
     private readonly intranetLoginUseCase: IntranetLoginUseCase,
+    private readonly requestPasswordResetUseCase: RequestPasswordResetUseCase,
+    private readonly resetPasswordUseCase: ResetPasswordUseCase,
   ) {}
+
+  @Post('recovery-password')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Pedir el enlace para restablecer la contraseña (solo staff)',
+    description:
+      'Acepta usuario o correo. Si la cuenta existe, es de staff y está activa, envía el enlace al ' +
+      'correo registrado en la cuenta. Responde siempre lo mismo para no revelar qué cuentas existen.',
+  })
+  @ApiOkResponse({ schema: { example: { message: RECOVERY_REQUESTED_MESSAGE } } })
+  @ApiBadRequestResponse({ description: 'Datos de entrada inválidos.' })
+  async requestPasswordReset(@Body() dto: RequestPasswordResetDto): Promise<{ message: string }> {
+    await this.requestPasswordResetUseCase.execute(dto.identifier);
+    return { message: RECOVERY_REQUESTED_MESSAGE };
+  }
+
+  @Post('reset-password')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Restablecer la contraseña con el token del correo' })
+  @ApiOkResponse({ schema: { example: { message: 'Tu contraseña se actualizó correctamente.' } } })
+  @ApiBadRequestResponse({ description: 'Token inválido o vencido, o contraseña no válida.' })
+  async resetPassword(@Body() dto: ResetPasswordDto): Promise<{ message: string }> {
+    await this.resetPasswordUseCase.execute(dto.token, dto.password);
+    return { message: 'Tu contraseña se actualizó correctamente.' };
+  }
 
   @Post('login')
   @Public()
