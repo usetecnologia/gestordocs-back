@@ -38,6 +38,12 @@ import { EmailLogPrismaRepository } from '@modules/email-template/infrastructure
 import { EmailDispatchService } from '@modules/email-template/application/services/email-dispatch.service';
 import { EmailLogService } from '@modules/email-template/application/services/email-log.service';
 import { FinalizarProcesoPorRetiroUseCase } from '@modules/proceso/application/use-cases/finalizar-proceso-por-retiro.use-case';
+import { RequestPasswordResetUseCase } from './application/use-cases/request-password-reset.use-case';
+import { ResetPasswordUseCase } from './application/use-cases/reset-password.use-case';
+import { PASSWORD_RESET_TOKEN_STORE } from './domain/password-reset-token-store.port';
+import { PASSWORD_RESET_NOTIFIER } from './domain/password-reset-notifier.port';
+import { PasswordResetTokenStoreRedis } from './infrastructure/persistence/password-reset-token-store.redis';
+import { PasswordResetNotifierResend } from './infrastructure/mail/password-reset-notifier.resend';
 
 const useCases = [
   LoginUseCase,
@@ -49,6 +55,8 @@ const useCases = [
   CrearNuevoProcesoUseCase,
   TerminarRevisionUseCase,
   FinalizarProcesoPorRetiroUseCase,
+  RequestPasswordResetUseCase,
+  ResetPasswordUseCase,
 ];
 
 @Module({
@@ -62,6 +70,8 @@ const useCases = [
     { provide: PASSWORD_VERIFIER, useClass: BcryptService },
     { provide: PASSWORD_HASHER, useClass: BcryptService },
     { provide: AUTOLOGIN_REPOSITORY, useClass: AutoLoginPrismaRepository },
+    { provide: PASSWORD_RESET_TOKEN_STORE, useClass: PasswordResetTokenStoreRedis },
+    { provide: PASSWORD_RESET_NOTIFIER, useClass: PasswordResetNotifierResend },
     { provide: USER_DOCUMENTS_REPOSITORY, useClass: UserDocumentsPrismaRepository },
     { provide: USER_STATUS_PORT, useClass: UserStatusPrisma },
     { provide: DOCUMENT_REPOSITORY, useClass: DocumentPrismaRepository },
