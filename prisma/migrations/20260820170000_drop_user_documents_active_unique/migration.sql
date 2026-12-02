@@ -14,8 +14,17 @@
 -- borra nada, solo se retiran las dos restricciones. Volver a intentar la garantia requiere un
 -- indice parcial sobre los activos, que MariaDB no soporta de forma nativa.
 
--- DropIndex
-DROP INDEX `uq_user_documents_document_active` ON `UserDocuments`;
+--
+-- En bases donde la FK `UserDocuments_userId_fkey` no tiene indice propio (p. ej. produccion),
+-- MariaDB usa `uq_user_documents_sponsor_active` (empieza por userId) para sostenerla y el DROP
+-- falla con 1553 "needed in a foreign key constraint". Se crea antes el indice de la FK.
+-- Todo es idempotente (IF [NOT] EXISTS) para poder reintentar tras un fallo parcial.
+
+-- CreateIndex
+CREATE INDEX IF NOT EXISTS `UserDocuments_userId_fkey` ON `UserDocuments`(`userId`);
 
 -- DropIndex
-DROP INDEX `uq_user_documents_sponsor_active` ON `UserDocuments`;
+DROP INDEX IF EXISTS `uq_user_documents_document_active` ON `UserDocuments`;
+
+-- DropIndex
+DROP INDEX IF EXISTS `uq_user_documents_sponsor_active` ON `UserDocuments`;
